@@ -18,11 +18,12 @@ def main():
     parser.add_argument("--report", help="Read a durable report by its UUID hex run ID")
     args = parser.parse_args()
     try:
+        # Supplying --report always selects read-only mode, even for an invalid ID.
+        report_id = uuid.UUID(hex=args.report).hex if args.report is not None else None
         policy = load_policy()
         gcp = GCP(policy)
         store = gcp.store()
-        if args.report:
-            report_id = uuid.UUID(hex=args.report).hex
+        if report_id is not None:
             gcp.verify_project()
             report, _ = store.read(f"runs/{report_id}.json")
             if report is None:
